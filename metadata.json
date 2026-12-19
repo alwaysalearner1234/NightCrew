@@ -1,0 +1,6 @@
+{
+  "name": "NightShift Crew",
+  "description": "Crash-safe overnight multi-agent workbench for Omega, headless Tirion, and SonarQube Cloud quality gates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
