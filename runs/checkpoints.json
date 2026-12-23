@@ -9,8 +9,8 @@
   "nextIssueIndex": 0,
   "cycle": 1,
   "config": {
-    "repoSlug": "acme-eng/payments-core",
-    "sonarProjectKey": "acme-eng_payments-core",
+    "repoSlug": "alwaysalearner1234/NightShift_Crew",
+    "sonarProjectKey": "alwaysalearner1234_NightShift_Crew",
     "pollIntervalMinutes": 15,
     "pauseForDrill": false,
     "mode": "accelerated",
@@ -719,5 +719,5 @@
   "duplicatePassesPrevented": 0,
   "shiftStartedAt": null,
   "lastTickAt": null,
-  "morningReportUpdatedAt": null
+  "morningReportUpdatedAt": "2026-12-23T13:31:17.834Z"
 }

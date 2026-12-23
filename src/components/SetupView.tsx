@@ -144,7 +144,7 @@ export function SetupView({ state, busy, onSaveConfig, onScanSonar }: SetupViewP
                 type="text"
                 value={repoSlug}
                 onChange={(e) => setRepoSlug(e.target.value)}
-                placeholder="acme-eng/payments-core"
+                placeholder="alwaysalearner1234/NightShift_Crew"
                 className="w-full px-3 py-2 text-sm font-mono rounded-lg bg-[#0B0F17] border border-slate-800 text-slate-100 focus:outline-none focus:border-[#E59A38]"
               />
             </label>
@@ -155,7 +155,7 @@ export function SetupView({ state, busy, onSaveConfig, onScanSonar }: SetupViewP
                 type="text"
                 value={sonarProjectKey}
                 onChange={(e) => setSonarProjectKey(e.target.value)}
-                placeholder="acme-eng_payments-core"
+                placeholder="alwaysalearner1234_NightShift_Crew"
                 className="w-full px-3 py-2 text-sm font-mono rounded-lg bg-[#0B0F17] border border-slate-800 text-slate-100 focus:outline-none focus:border-[#E59A38]"
               />
             </label>

@@ -124,9 +124,9 @@ export class NightShiftEngine {
 
   private createFreshEnvelope(existingConfig?: Partial<ShiftConfig>): PersistedEnvelope {
     const env = this.getEnvReadiness();
-    const repoSlug = existingConfig?.repoSlug || env.envGithubRepo || 'acme-eng/payments-core';
+    const repoSlug = existingConfig?.repoSlug || env.envGithubRepo || 'alwaysalearner1234/NightShift_Crew';
     const sonarProjectKey =
-      existingConfig?.sonarProjectKey || env.envSonarProjectKey || 'acme-eng_payments-core';
+      existingConfig?.sonarProjectKey || env.envSonarProjectKey || 'alwaysalearner1234_NightShift_Crew';
     return {
       version: 1,
       shiftId: `ns-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-01`,
@@ -869,19 +869,38 @@ export class NightShiftEngine {
     const token = process.env.SONARQUBE_TOKEN?.trim();
     const projectKey = this.state.config.sonarProjectKey.trim();
 
-    if (!token || !projectKey) {
+    if (!projectKey) {
       this.appendLog(
         'WARN',
         'scout',
         'sonar.local_mode',
-        'SONARQUBE_TOKEN not configured on server; keeping local workspace catalog active.'
+        'SonarQube project key not configured; keeping local workspace catalog active.'
       );
       return {
         mode: 'local',
         importedCount: 0,
-        message: 'SONARQUBE_TOKEN is not set on the server. Using local workspace findings.',
+        message: 'Set a SonarQube Cloud project key first. Using local workspace findings.',
         state: this.getState(),
       };
+    }
+
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    const gateUrl = new URL('https://sonarcloud.io/api/qualitygates/project_status');
+    gateUrl.searchParams.set('projectKey', projectKey);
+    const gateRes = await fetch(gateUrl, {
+      headers,
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (gateRes.status === 404 || gateRes.status === 400) {
+      const msg = `Project "${projectKey}" is not connected on SonarQube Cloud yet. Import ${this.state.config.repoSlug} on sonarcloud.io and run an initial analysis.`;
+      this.lastError = msg;
+      this.appendLog('WARN', 'scout', 'sonar.not_found', msg);
+      return { mode: 'live', importedCount: 0, message: msg, state: this.getState() };
     }
 
     const url = new URL('https://sonarcloud.io/api/issues/search');
@@ -890,12 +909,19 @@ export class NightShiftEngine {
     url.searchParams.set('ps', '10');
 
     const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers,
       signal: AbortSignal.timeout(10000),
     });
 
+    if (response.status === 404) {
+      const msg = `Project "${projectKey}" is not connected on SonarQube Cloud yet. Import ${this.state.config.repoSlug} on sonarcloud.io and run a scan.`;
+      this.lastError = msg;
+      this.appendLog('WARN', 'scout', 'sonar.not_found', msg);
+      return { mode: 'live', importedCount: 0, message: msg, state: this.getState() };
+    }
+
     if (!response.ok) {
-      const msg = `SonarQube Cloud returned HTTP ${response.status}. Verify SONARQUBE_PROJECT_KEY and token permissions.`;
+      const msg = `SonarQube Cloud returned HTTP ${response.status}. Verify project key${token ? ' and token permissions' : ' is public (or set SONARQUBE_TOKEN on server)'}.`;
       this.lastError = msg;
       this.appendLog('ERROR', 'scout', 'sonar.scan_failed', msg);
       return { mode: 'live', importedCount: 0, message: msg, state: this.getState() };

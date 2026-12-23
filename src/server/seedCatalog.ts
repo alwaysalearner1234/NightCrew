@@ -1,7 +1,7 @@
 import type { IssueCandidate } from '../shared/types.js';
 
 export function buildSeedIssues(repoSlug: string): IssueCandidate[] {
-  const safeRepo = repoSlug || 'acme-eng/payments-core';
+  const safeRepo = repoSlug || 'alwaysalearner1234/NightShift_Crew';
   return [
     {
       id: 'ns-101',
