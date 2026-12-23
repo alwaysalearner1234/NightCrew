@@ -17,7 +17,9 @@ import type {
 } from '../shared/types.js';
 import { buildSeedIssues } from './seedCatalog.js';
 
-const RUNS_DIR = path.resolve(process.cwd(), 'runs');
+const RUNS_DIR = process.env.VERCEL
+  ? path.resolve('/tmp', 'nightshift-runs')
+  : path.resolve(process.cwd(), 'runs');
 const STATE_FILE = path.join(RUNS_DIR, 'checkpoints.json');
 const LOG_FILE = path.join(RUNS_DIR, 'night-shift.log');
 const REPORT_FILE = path.join(RUNS_DIR, 'morning-report.md');
@@ -77,6 +79,47 @@ function formatLogLine(entry: LogEntry): string {
   const stagePart = entry.stage ? ` stage=${entry.stage}` : '';
   const issuePart = entry.issueId ? ` issue=${entry.issueId}` : '';
   return `${entry.timestamp} [${entry.level}] [${entry.agent}] cycle=${entry.cycle} event=${entry.event}${stagePart}${issuePart} ${entry.message}`;
+}
+
+function parseStructuredLogLine(line: string): Omit<LogEntry, 'id'> | null {
+  const parts = line.trim().split(' ').filter((token) => token.length > 0);
+  if (parts.length < 5) return null;
+
+  const [timestamp, rawLevel, rawAgent, rawCycle, rawEvent, ...tail] = parts;
+  if (!rawLevel.startsWith('[') || !rawLevel.endsWith(']')) return null;
+  if (!rawAgent.startsWith('[') || !rawAgent.endsWith(']')) return null;
+  if (!rawCycle.startsWith('cycle=') || !rawEvent.startsWith('event=')) return null;
+
+  const levelText = rawLevel.slice(1, -1);
+  const agentText = rawAgent.slice(1, -1);
+  const cycleNum = Number(rawCycle.slice('cycle='.length));
+  const event = rawEvent.slice('event='.length);
+  if (!Number.isInteger(cycleNum) || cycleNum < 0 || event.length === 0) return null;
+
+  let stage: StepStage | undefined;
+  let issueId: string | undefined;
+  const messageTokens: string[] = [];
+
+  for (const token of tail) {
+    if (!stage && token.startsWith('stage=')) {
+      stage = token.slice('stage='.length) as StepStage;
+    } else if (!issueId && token.startsWith('issue=')) {
+      issueId = token.slice('issue='.length);
+    } else {
+      messageTokens.push(token);
+    }
+  }
+
+  return {
+    timestamp,
+    level: (['INFO', 'WARN', 'ERROR', 'CRASH', 'GATE'].includes(levelText) ? levelText : 'INFO') as LogLevel,
+    agent: (['scout', 'fixer', 'verifier', 'handover'].includes(agentText) ? agentText : 'scout') as AgentRole,
+    cycle: cycleNum || 1,
+    event,
+    stage,
+    issueId,
+    message: messageTokens.join(' '),
+  };
 }
 
 export class NightShiftEngine {
@@ -180,8 +223,8 @@ export class NightShiftEngine {
       const raw = fs.readFileSync(LOG_FILE, 'utf8');
       const lines = raw.split('\n').filter((l) => l.trim().length > 0);
       return lines.slice(-250).map((line, idx) => {
-        const match = /^(\S+)\s+\[([A-Z]+)\]\s+\[([a-z]+)\]\s+cycle=(\d+)\s+event=(\S+)(.*)$/.exec(line);
-        if (!match) {
+        const parsed = parseStructuredLogLine(line);
+        if (!parsed) {
           return {
             id: `disk-${idx}`,
             timestamp: new Date().toISOString(),
@@ -192,23 +235,9 @@ export class NightShiftEngine {
             message: line,
           };
         }
-        const [, timestamp, level, agent, cycleStr, event, rest] = match;
-        const stageMatch = /stage=(\S+)/.exec(rest);
-        const issueMatch = /issue=(\S+)/.exec(rest);
-        const message = rest
-          .replace(/stage=\S+/, '')
-          .replace(/issue=\S+/, '')
-          .trim();
         return {
-          id: `disk-${idx}-${timestamp}`,
-          timestamp,
-          level: (['INFO', 'WARN', 'ERROR', 'CRASH', 'GATE'].includes(level) ? level : 'INFO') as LogLevel,
-          agent: (['scout', 'fixer', 'verifier', 'handover'].includes(agent) ? agent : 'scout') as AgentRole,
-          cycle: Number(cycleStr) || 1,
-          event,
-          stage: stageMatch ? (stageMatch[1] as StepStage) : undefined,
-          issueId: issueMatch ? issueMatch[1] : undefined,
-          message,
+          id: `disk-${idx}-${parsed.timestamp}`,
+          ...parsed,
         };
       });
     } catch {

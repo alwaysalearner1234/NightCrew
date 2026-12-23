@@ -1,8 +1,8 @@
-# Morning Report — acme-eng/payments-core
+# Morning Report — alwaysalearner1234/NightShift_Crew
 
 - **Shift ID:** `ns-20261219-01`
-- **SonarQube Project:** `acme-eng_payments-core`
-- **Generated:** 2026-12-19T16:40:09.525Z
+- **SonarQube Project:** `alwaysalearner1234_NightShift_Crew`
+- **Generated:** 2026-12-23T14:50:02.004Z
 - **Duration / Activity:** 0 checkpoints recorded
 - **Run Mode:** Local Workspace Catalog
 - **Overall Gate Outcome:** PENDING

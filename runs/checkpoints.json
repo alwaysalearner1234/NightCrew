@@ -710,6 +710,46 @@
         "securityHotspotsReviewed": true,
         "verdict": "PASSED"
       }
+    },
+    {
+      "id": "sc-AaKjNzqD",
+      "sonarKey": "AaKjNzqD21fFLpSawnA4",
+      "ruleId": "text:S8564",
+      "title": "Dependency versions are not predictable if the lock file (package-lock.json, npm-shrinkwrap.json, bun.lock, bu",
+      "type": "vulnerability",
+      "severity": "major",
+      "filePath": "package.json",
+      "line": 1,
+      "effortMinutes": 15,
+      "source": "sonarqube_cloud",
+      "status": "queued",
+      "rationale": "Imported live from SonarQube Cloud project alwaysalearner1234_NightShift_Crew.",
+      "tirionPrompt": "Fix SonarQube rule text:S8564 in package.json:1 (Dependency versions are not predictable if the lock file (package-lock.json, npm-shrinkwrap.json, bun.lock, bun.lockb, pnpm-lock.yaml or yarn.lock) is missing.). Keep the diff minimal and add unit tests.",
+      "branchName": "nightshift/text-s8564-aakjn",
+      "idempotencyKey": "alwaysalearner1234/NightShift_Crew:AaKjNzqD21fFLpSawnA4:v1",
+      "safeToAutoFix": true,
+      "attempts": 0,
+      "diff": []
+    },
+    {
+      "id": "sc-AaKjNzo_",
+      "sonarKey": "AaKjNzo_21fFLpSawnA3",
+      "ruleId": "typescript:S8786",
+      "title": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking",
+      "type": "code_smell",
+      "severity": "major",
+      "filePath": "src/server/nightShiftEngine.ts",
+      "line": 183,
+      "effortMinutes": 15,
+      "source": "sonarqube_cloud",
+      "status": "queued",
+      "rationale": "Imported live from SonarQube Cloud project alwaysalearner1234_NightShift_Crew.",
+      "tirionPrompt": "Fix SonarQube rule typescript:S8786 in src/server/nightShiftEngine.ts:183 (Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.). Keep the diff minimal and add unit tests.",
+      "branchName": "nightshift/typescript-s8786-aakjn",
+      "idempotencyKey": "alwaysalearner1234/NightShift_Crew:AaKjNzo_21fFLpSawnA3:v1",
+      "safeToAutoFix": true,
+      "attempts": 0,
+      "diff": []
     }
   ],
   "checkpoints": [],
@@ -719,5 +759,5 @@
   "duplicatePassesPrevented": 0,
   "shiftStartedAt": null,
   "lastTickAt": null,
-  "morningReportUpdatedAt": "2026-12-23T13:31:17.834Z"
+  "morningReportUpdatedAt": "2026-12-23T14:44:33.522Z"
 }
